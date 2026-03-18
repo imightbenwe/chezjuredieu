@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="nl" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chez Juredieu | Bed & Breakfast</title>
+    
+    <!-- Google Fonts for characteristic vibe -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,300;0,400;0,700;1,300&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Custom Tailwind Configuration -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#fdf8f5',
+                            100: '#f8ebe4',
+                            200: '#f0d5c8',
+                            300: '#e5b6a1',
+                            400: '#d58e70',
+                            500: '#c76e47', // warm terracotta/brick
+                            600: '#b85836',
+                            700: '#9a452a', // deep rust
+                            800: '#7e3a26',
+                            900: '#663222',
+                        },
+                        sage: {
+                            100: '#eef0eb',
+                            200: '#d4d9cc',
+                            300: '#b0ba9f',
+                            400: '#8e9d77',
+                            500: '#708057', // earthy green
+                            600: '#566442',
+                            700: '#434e35',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Lato', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom styles to enhance the "non-corporate" feel */
+        body { background-color: #fdf8f5; }
+        .hero-overlay {
+            background: linear-gradient(to bottom, rgba(50, 30, 20, 0.4), rgba(50, 30, 20, 0.7));
+        }
+        .btn-brand {
+            transition: all 0.3s ease;
+        }
+        .btn-brand:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(154, 69, 42, 0.2);
+        }
+        .card-zoom-image {
+            transition: transform 0.5s ease;
+        }
+        .group:hover .card-zoom-image {
+            transform: scale(1.05);
+        }
+        .modal {
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+        }
+        .modal-content {
+            transition: transform 0.3s ease;
+        }
+        .modal.open {
+            opacity: 1;
+            visibility: visible;
+        }
+        .modal.open .modal-content {
+            transform: scale(1);
+        }
+    </style>
+</head>
+<body class="font-sans text-stone-800 antialiased">
+
+    <!-- Navigation -->
+    <nav class="fixed w-full z-50 transition-all duration-300 bg-white/95 backdrop-blur shadow-sm py-3" id="navbar">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex justify-between items-center">
+            <a href="#" class="flex items-center space-x-3">
+                <img src="https://www.chezjuredieu.com/images/template/chez-juredieu-b-en-b.png" alt="Logo Chez Juredieu" class="h-12 w-auto">
+            </a>
+            
+            <!-- Desktop Menu -->
+            <div class="hidden md:flex items-center space-x-8">
+                <a href="#home" class="text-stone-600 hover:text-brand-600 font-medium transition-colors" data-i18n="navHome">Home</a>
+                <a href="#about" class="text-stone-600 hover:text-brand-600 font-medium transition-colors" data-i18n="navAbout">Over ons</a>
+                <a href="#rooms" class="text-stone-600 hover:text-brand-600 font-medium transition-colors" data-i18n="navRooms">De Kamers</a>
+                <a href="#history" class="text-stone-600 hover:text-brand-600 font-medium transition-colors" data-i18n="navHistory">Geschiedenis</a>
+                
+                <div class="flex items-center space-x-2 border-l border-stone-300 pl-6">
+                    <button onclick="toggleLang('nl')" id="btn-lang-nl" class="text-brand-700 font-bold">NL</button>
+                    <span class="text-stone-300">|</span>
+                    <button onclick="toggleLang('en')" id="btn-lang-en" class="text-stone-400 hover:text-brand-700">EN</button>
+                </div>
+                
+                <button onclick="openBookingModal()" class="btn-brand bg-brand-600 text-white px-6 py-2.5 rounded-full font-serif font-medium tracking-wide" data-i18n="navBook">Reserveer Nu</button>
+            </div>
+            
+            <!-- Mobile Menu Button -->
+            <div class="md:hidden flex items-center">
+                <button onclick="document.getElementById('mobile-menu').classList.toggle('hidden')" class="text-stone-600">
+                    <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+                </button>
+            </div>
+        </div>
+        
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-t border-stone-100 absolute w-full">
+            <div class="px-4 pt-2 pb-6 space-y-2 shadow-lg">
+                <a href="#home" class="block px-3 py-2 text-stone-600 font-medium" data-i18n="navHome">Home</a>
+                <a href="#about" class="block px-3 py-2 text-stone-600 font-medium" data-i18n="navAbout">Over ons</a>
+                <a href="#rooms" class="block px-3 py-2 text-stone-600 font-medium" data-i18n="navRooms">De Kamers</a>
+                <button onclick="openBookingModal()" class="w-full text-left px-3 py-2 text-brand-600 font-medium font-serif" data-i18n="navBook">Reserveer Nu</button>
+                <div class="px-3 py-2 flex space-x-4">
+                    <button onclick="toggleLang('nl')" class="font-bold text-brand-700">NL</button>
+                    <button onclick="toggleLang('en')" class="text-stone-500">EN</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="relative h-screen flex items-center justify-center min-h-[600px]">
+        <div class="absolute inset-0 w-full h-full">
+            <img src="https://www.chezjuredieu.com/includes/_Files/afbeeldingen/orangerie%20geheel%20verlicht.jpg" alt="Chez Juredieu Orangerie" class="w-full h-full object-cover object-center" />
+            <div class="hero-overlay absolute inset-0"></div>
+        </div>
+        
+        <div class="relative z-10 text-center px-4 max-w-4xl mx-auto mt-16">
+            <span class="block text-brand-200 font-serif italic text-xl md:text-2xl mb-4" data-i18n="heroSub">Welkom bij</span>
+            <h1 class="text-4xl md:text-6xl lg:text-7xl font-serif text-white font-bold mb-6 leading-tight drop-shadow-md">
+                <span data-i18n="heroTitle1">Genieten van de rust</span><br>
+                <span class="text-brand-300 italic" data-i18n="heroTitle2">en stilte</span>
+            </h1>
+            <p class="text-stone-200 text-lg md:text-xl mb-10 max-w-2xl mx-auto font-light" data-i18n="heroText">
+                De vakantie begint al op het moment dat u uit Nederland wegrijdt, en dan kunt u er maar beter van genieten!
+            </p>
+            <button onclick="openBookingModal()" class="btn-brand bg-white text-brand-800 px-8 py-4 rounded-full font-serif font-bold text-lg tracking-wide shadow-xl border border-transparent hover:border-brand-200" data-i18n="heroBtn">
+                Bekijk Beschikbaarheid
+            </button>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="py-20 md:py-32 bg-brand-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+                <div class="relative">
+                    <img src="https://www.chezjuredieu.com/includes/_Files/afbeeldingen/zonsopgang%20met%20terras.jpg" alt="Terras met zonsopgang" class="rounded-t-full rounded-b-xl shadow-2xl w-full max-w-md mx-auto object-cover aspect-[4/5]" />
+                    <div class="absolute -bottom-8 -right-4 md:-right-8 w-48 h-48 bg-sage-500 rounded-full flex items-center justify-center p-6 shadow-xl border-4 border-brand-50 hidden sm:flex">
+                        <p class="text-white text-center font-serif italic text-lg leading-tight" data-i18n="aboutBadge">Gevestigd in een boerderij uit 1870</p>
+                    </div>
+                </div>
+                
+                <div>
+                    <h2 class="text-sm font-bold tracking-widest text-brand-600 uppercase mb-3" data-i18n="aboutSub">Ontdek Chez Juredieu</h2>
+                    <h3 class="text-3xl md:text-4xl font-serif font-bold text-stone-800 mb-6" data-i18n="aboutTitle">Midden in het groene hart van Frankrijk</h3>
+                    <div class="space-y-4 text-stone-600 leading-relaxed font-light text-lg">
+                        <p data-i18n="aboutP1">
+                            Op enkele kilometers van de rivier La Loire, dat zich slingert door twaalf departementen, ligt B&B Chez Juredieu. De omgeving straalt immense rust uit. Heerlijk om een weekend of langer te vertoeven.
+                        </p>
+                        <p data-i18n="aboutP2">
+                            Of onze B&B is ook ideaal voor gasten die op doorreis zijn richting het Zuiden. Na 8 uurtjes rijden rust u een nachtje uit voordat u verder rijdt. 
+                        </p>
+                        <p data-i18n="aboutP3">
+                            Wij gebruiken zoveel mogelijk biologische producten van boerderijen om ons heen: boter, eieren, kaas, honing, huisgemaakte jam en vlees. Geniet van een heerlijk ontbijt, lunch of 4-gangen diner in onze sfeervolle eetkamer of op het terras met panoramisch uitzicht.
+                        </p>
+                    </div>
+                    
+                    <div class="mt-10 grid grid-cols-2 gap-6">
+                        <div class="flex items-start">
+                            <svg class="w-6 h-6 text-sage-500 mt-1 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                            <span class="text-stone-700 font-medium" data-i18n="feature1">Lokale Bio Producten</span>
+                        </div>
+                        <div class="flex items-start">
+                            <svg class="w-6 h-6 text-sage-500 mt-1 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                            <span class="text-stone-700 font-medium" data-i18n="feature2">Table d'hôtes Diner</span>
+                        </div>
+                        <div class="flex items-start">
+                            <svg class="w-6 h-6 text-sage-500 mt-1 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                            <span class="text-stone-700 font-medium" data-i18n="feature3">Panoramisch Uitzicht</span>
+                        </div>
+                        <div class="flex items-start">
+                            <svg class="w-6 h-6 text-sage-500 mt-1 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                            <span class="text-stone-700 font-medium" data-i18n="feature4">Wandel & Fietsroutes</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Rooms Section -->
+    <section id="rooms" class="py-20 md:py-32 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-16">
+                <h2 class="text-sm font-bold tracking-widest text-sage-600 uppercase mb-3" data-i18n="roomsSub">Uw Verblijf</h2>
+                <h3 class="text-3xl md:text-5xl font-serif font-bold text-stone-800 mb-6" data-i18n="roomsTitle">Karakteristieke Kamers</h3>
+                <p class="text-stone-600 text-lg" data-i18n="roomsDesc">Onze kamers bevinden zich op de eerste etage en beschikken over een eigen entree. Uiteraard staat de achtertuin tot uw beschikking om van de aangename rust te genieten.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
+                <!-- Room 1 -->
+                <div class="group bg-brand-50 rounded-2xl overflow-hidden shadow-lg border border-stone-100 flex flex-col">
+                    <div class="relative h-64 overflow-hidden">
+                        <img src="https://www.chezjuredieu.com/includes/_Files/afbeeldingen/IMG_0319.jpg" alt="Chambre Safari" class="w-full h-full object-cover card-zoom-image">
+                        <div class="absolute top-4 right-4 bg-white/90 backdrop-blur px-3 py-1 rounded-full text-brand-800 font-bold text-sm shadow">
+                            €85 / <span data-i18n="night">nacht</span>
+                        </div>
+                    </div>
+                    <div class="p-8 flex-grow flex flex-col">
+                        <h4 class="text-2xl font-serif font-bold text-stone-800 mb-2">Chambre Safari</h4>
+                        <p class="text-stone-500 text-sm mb-4" data-i18n="safariDesc">1-2 personen • Tweepersoonsbed (160x200)</p>
+                        <p class="text-stone-600 mb-6 flex-grow" data-i18n="roomAmenities">Inclusief eigen badkamer, föhn, welkomstdrankje, Nespresso, ontbijt en toeristenbelasting.</p>
+                        <button onclick="openBookingModal('safari')" class="w-full py-3 border-2 border-brand-600 text-brand-700 font-bold rounded-xl hover:bg-brand-600 hover:text-white transition-colors" data-i18n="bookRoom">Kies deze kamer</button>
+                    </div>
+                </div>
+
+                <!-- Room 2 -->
+                <div class="group bg-brand-50 rounded-2xl overflow-hidden shadow-lg border border-stone-100 flex flex-col">
+                    <div class="relative h-64 overflow-hidden">
+                        <img src="https://www.chezjuredieu.com/includes/_Files/afbeeldingen/IMG_0320.jpg" alt="Chambre Steppe" class="w-full h-full object-cover card-zoom-image">
+                        <div class="absolute top-4 right-4 bg-white/90 backdrop-blur px-3 py-1 rounded-full text-brand-800 font-bold text-sm shadow">
+                            €85 / <span data-i18n="night">nacht</span>
+                        </div>
+                    </div>
+                    <div class="p-8 flex-grow flex flex-col">
+                        <h4 class="text-2xl font-serif font-bold text-stone-800 mb-2">Chambre Steppe</h4>
+                        <p class="text-stone-500 text-sm mb-4" data-i18n="steppeDesc">1-2 personen • 2 Eenpersoonsbedden (80x200)</p>
+                        <p class="text-stone-600 mb-6 flex-grow" data-i18n="roomAmenities">Inclusief eigen badkamer, föhn, welkomstdrankje, Nespresso, ontbijt en toeristenbelasting.</p>
+                        <button onclick="openBookingModal('steppe')" class="w-full py-3 border-2 border-brand-600 text-brand-700 font-bold rounded-xl hover:bg-brand-600 hover:text-white transition-colors" data-i18n="bookRoom">Kies deze kamer</button>
+                    </div>
+                </div>
+
+                <!-- Room 3 -->
+                <div class="group bg-brand-50 rounded-2xl overflow-hidden shadow-lg border border-stone-100 flex flex-col">
+                    <div class="relative h-64 overflow-hidden">
+                        <img src="https://www.chezjuredieu.com/includes/_Files/afbeeldingen/20250207_161134-COLLAGE~3.jpg" alt="Chambre Familiale" class="w-full h-full object-cover card-zoom-image">
+                        <div class="absolute top-4 right-4 bg-white/90 backdrop-blur px-3 py-1 rounded-full text-brand-800 font-bold text-sm shadow">
+                            Vanaf €125 / <span data-i18n="night">nacht</span>
+                        </div>
+                    </div>
+                    <div class="p-8 flex-grow flex flex-col">
+                        <h4 class="text-2xl font-serif font-bold text-stone-800 mb-2">Chambre Familiale</h4>
+                        <p class="text-stone-500 text-sm mb-4" data-i18n="familyDesc">1-4 personen • 1 Tweepersoons + 2 Eenpersoonsbedden</p>
+                        <p class="text-stone-600 mb-6 flex-grow" data-i18n="roomAmenities">Inclusief eigen badkamer, föhn, welkomstdrankje, Nespresso, ontbijt en toeristenbelasting.</p>
+                        <button onclick="openBookingModal('family')" class="w-full py-3 border-2 border-brand-600 text-brand-700 font-bold rounded-xl hover:bg-brand-600 hover:text-white transition-colors" data-i18n="bookRoom">Kies deze kamer</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- History / Food / Vibe Section -->
+    <section id="history" class="py-20 bg-stone-900 text-white relative overflow-hidden">
+        <div class="absolute inset-0 opacity-20">
+            <img src="https://www.chezjuredieu.com/includes/_Files/afbeeldingen/eten%20diner%207.jpg" class="w-full h-full object-cover" alt="Diner Background">
+        </div>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+                <div>
+                    <h2 class="text-4xl font-serif font-bold text-brand-300 mb-6" data-i18n="historyTitle">Een beetje geschiedenis</h2>
+                    <p class="text-stone-300 mb-4 font-light text-lg" data-i18n="historyP1">
+                        Chez Juredieu is gebouwd in 1870 en was een boerderij. De naam betekent: "Ik zweer bij God".
+                    </p>
+                    <p class="text-stone-300 mb-8 font-light text-lg" data-i18n="historyP2">
+                        Voor de naam van het huis gaan we terug naar 16e eeuw. Charles d’Artagnan, Capitaine des Mousquetaires du Roi... Zijn grootmoeder Madame d’Artagnan werd door velen Juredieu genoemd. Waarschijnlijk is zij rond 1550 hier in de buurt geweest en is het huis naar haar vernoemd.
+                    </p>
+                    
+                    <h3 class="text-2xl font-serif font-bold text-white mb-4" data-i18n="foodTitle">Bourgondisch Genieten</h3>
+                    <p class="text-stone-300 mb-6 font-light text-lg" data-i18n="foodDesc">
+                        Wij proberen het u naar de zin te maken: lekker eten en drinken, genieten van de rust en bij avond van de overweldigende sterrenhemel. Onze Table d'hôte biedt een entree, hoofdgerecht, kaasplank, dessert en koffie/thee voor slechts € 29,50 p.p.
+                    </p>
+                </div>
+                
+                <div class="grid grid-cols-2 gap-4">
+                    <img src="https://www.chezjuredieu.com/includes/_Files/afbeeldingen/schilderij%20CJD.jpg" alt="Schilderij Chez Juredieu" class="rounded-xl shadow-2xl w-full h-64 object-cover transform -rotate-2">
+                    <img src="https://www.chezjuredieu.com/includes/_Files/afbeeldingen/apero%20of%20borrelplank.jpg" alt="Apero plank" class="rounded-xl shadow-2xl w-full h-64 object-cover transform rotate-2 mt-8">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-stone-100 py-12 border-t border-stone-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 text-center md:text-left">
+                <div>
+                    <img src="https://www.chezjuredieu.com/images/template/chez-juredieu-b-en-b.png" alt="Logo Chez Juredieu" class="h-16 w-auto mx-auto md:mx-0 mb-4 grayscale hover:grayscale-0 transition-all">
+                    <p class="text-stone-500 font-light" data-i18n="footerText">Genieten van de rust en stilte in het kloppend hart van Frankrijk.</p>
+                </div>
+                <div>
+                    <h4 class="font-bold text-stone-800 mb-4 font-serif text-xl" data-i18n="contactTitle">Contact</h4>
+                    <p class="text-stone-600 mb-2">03470, Monetay-sur-Loire</p>
+                    <p class="text-stone-600 mb-2">Frankrijk</p>
+                    <p class="text-stone-600 font-bold mt-4"><a href="tel:+31624201794" class="hover:text-brand-600 transition-colors">+31-624201794</a></p>
+                </div>
+                <div>
+                    <h4 class="font-bold text-stone-800 mb-4 font-serif text-xl" data-i18n="hoursTitle">Aankomst & Vertrek</h4>
+                    <p class="text-stone-600 mb-2" data-i18n="checkinInfo">Inchecken: 16.00 - 20.00 uur</p>
+                    <p class="text-stone-600 mb-2" data-i18n="checkoutInfo">Uitchecken: Voor 10.00 uur</p>
+                    <p class="text-stone-600 mb-2" data-i18n="breakfastInfo">Ontbijt: 08.00 - 09.30 uur</p>
+                </div>
+            </div>
+            <div class="border-t border-stone-300 mt-12 pt-8 text-center text-stone-500 text-sm">
+                <p>&copy; 2026 Bed & Breakfast Chez Juredieu | <span data-i18n="rights">Alle rechten voorbehouden.</span></p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Booking Modal Module -->
+    <div id="bookingModal" class="modal opacity-0 invisible fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6 bg-stone-900/60 backdrop-blur-sm">
+        <div class="modal-content bg-white rounded-2xl shadow-2xl w-full max-w-2xl overflow-hidden transform scale-95">
+            <div class="bg-brand-600 px-6 py-4 flex justify-between items-center text-white">
+                <h3 class="text-2xl font-serif font-bold" data-i18n="modalTitle">Reserveer uw verblijf</h3>
+                <button onclick="closeBookingModal()" class="text-white hover:text-brand-200 focus:outline-none">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            
+            <div class="p-6 md:p-8 overflow-y-auto max-h-[80vh]">
+                <div id="bookingForm" class="space-y-6">
+                    
+                    <!-- Date Pickers -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-sm font-bold text-stone-700 mb-2" data-i18n="labelCheckin">Aankomst (Vanaf 16:00)</label>
+                            <input type="date" id="checkin" class="w-full border border-stone-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition-colors" onchange="calculatePrice()">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-bold text-stone-700 mb-2" data-i18n="labelCheckout">Vertrek (Voor 10:00)</label>
+                            <input type="date" id="checkout" class="w-full border border-stone-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition-colors" onchange="calculatePrice()">
+                        </div>
+                    </div>
+
+                    <!-- Room Selection -->
+                    <div>
+                        <label class="block text-sm font-bold text-stone-700 mb-2" data-i18n="labelRoom">Kies uw kamer</label>
+                        <select id="roomSelect" class="w-full border border-stone-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition-colors" onchange="calculatePrice()">
+                            <option value="safari">Chambre Safari (€85 / nacht)</option>
+                            <option value="steppe">Chambre Steppe (€85 / nacht)</option>
+                            <option value="family" data-i18n="optFamily">Chambre Familiale (€125-€165 / nacht)</option>
+                        </select>
+                    </div>
+
+                    <!-- Guests Selection -->
+                    <div>
+                        <label class="block text-sm font-bold text-stone-700 mb-2" data-i18n="labelGuests">Aantal gasten (Let op: Max 2 in Safari/Steppe)</label>
+                        <select id="guestSelect" class="w-full border border-stone-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition-colors" onchange="calculatePrice()">
+                            <option value="1">1 Persoon</option>
+                            <option value="2" selected>2 Personen</option>
+                            <option value="3">3 Personen</option>
+                            <option value="4">4 Personen</option>
+                        </select>
+                        <p id="guestWarning" class="text-red-500 text-sm mt-2 hidden" data-i18n="guestWarning">Let op: Safari en Steppe zijn maximaal voor 2 personen.</p>
+                    </div>
+
+                    <!-- Calculation Summary -->
+                    <div class="bg-brand-50 p-6 rounded-xl border border-brand-100 mt-6">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="text-stone-600 font-medium" data-i18n="calcNights">Aantal nachten:</span>
+                            <span id="nightsCount" class="font-bold text-stone-800">0</span>
+                        </div>
+                        <div class="flex justify-between items-center mb-4">
+                            <span class="text-stone-600 font-medium" data-i18n="calcPrice">Prijs per nacht:</span>
+                            <span id="pricePerNight" class="font-bold text-stone-800">€0</span>
+                        </div>
+                        <div class="border-t border-brand-200 pt-4 flex justify-between items-center">
+                            <span class="text-xl font-serif font-bold text-stone-800" data-i18n="calcTotal">Totaal (incl. ontbijt):</span>
+                            <span id="totalPrice" class="text-2xl font-bold text-brand-600">€0</span>
+                        </div>
+                        <p class="text-xs text-stone-500 mt-2 text-right" data-i18n="calcTax">Incl. toeristenbelasting</p>
+                    </div>
+
+                    <!-- Personal Info -->
+                    <div class="space-y-4">
+                        <input type="text" placeholder="Uw Naam" id="bookName" class="w-full border border-stone-300 rounded-lg px-4 py-3 focus:ring-brand-500" required>
+                        <input type="email" placeholder="E-mailadres" id="bookEmail" class="w-full border border-stone-300 rounded-lg px-4 py-3 focus:ring-brand-500" required>
+                        <textarea placeholder="Eventuele opmerkingen of dieetwensen..." id="bookNotes" rows="2" class="w-full border border-stone-300 rounded-lg px-4 py-3 focus:ring-brand-500"></textarea>
+                    </div>
+
+                    <button onclick="submitBooking()" id="submitBtn" class="w-full bg-brand-600 hover:bg-brand-700 text-white font-bold py-4 rounded-xl transition-colors shadow-lg disabled:opacity-50 disabled:cursor-not-allowed" disabled data-i18n="btnConfirm">
+                        Bevestig Aanvraag
+                    </button>
+                </div>
+                
+                <!-- Success Message -->
+                <div id="successMessage" class="hidden text-center py-10">
+                    <div class="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6 text-green-500">
+                        <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                    </div>
+                    <h3 class="text-2xl font-serif font-bold text-stone-800 mb-2" data-i18n="successTitle">Aanvraag Ontvangen!</h3>
+                    <p class="text-stone-600 mb-6" data-i18n="successDesc">Bedankt voor uw reserveringsaanvraag. Wij nemen zo snel mogelijk contact met u op via e-mail met de factuur en definitieve bevestiging.</p>
+                    <button onclick="closeBookingModal()" class="btn-brand bg-stone-200 text-stone-800 px-6 py-2 rounded-full font-bold hover:bg-stone-300">Sluiten</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript Module voor Vertalingen en Boekingen -->
+    <script>
+        // --- TRANSLATION MODULE ---
+        const translations = {
+            nl: {
+                navHome: "Home", navAbout: "Over ons", navRooms: "De Kamers", navHistory: "Geschiedenis", navBook: "Reserveer Nu",
+                heroTitle1: "Genieten van de rust", heroTitle2: "en stilte", heroSub: "Welkom bij",
+                heroText: "De vakantie begint al op het moment dat u uit Nederland wegrijdt, en dan kunt u er maar beter van genieten!",
+                heroBtn: "Bekijk Beschikbaarheid",
+                aboutSub: "Ontdek Chez Juredieu", aboutTitle: "Midden in het groene hart van Frankrijk",
+                aboutP1: "Op enkele kilometers van de rivier La Loire, dat zich slingert door twaalf departementen, ligt B&B Chez Juredieu. De omgeving straalt immense rust uit. Heerlijk om een weekend of langer te vertoeven.",
+                aboutP2: "Of onze B&B is ook ideaal voor gasten die op doorreis zijn richting het Zuiden. Na 8 uurtjes rijden rust u een nachtje uit voordat u verder rijdt.",
+                aboutP3: "Wij gebruiken zoveel mogelijk biologische producten van boerderijen om ons heen: boter, eieren, kaas, honing, huisgemaakte jam en vlees. Geniet van een heerlijk ontbijt, lunch of 4-gangen diner in onze sfeervolle eetkamer of op het terras met panoramisch uitzicht.",
+                aboutBadge: "Gevestigd in een boerderij uit 1870",
+                feature1: "Lokale Bio Producten", feature2: "Table d'hôtes Diner", feature3: "Panoramisch Uitzicht", feature4: "Wandel & Fietsroutes",
+                roomsSub: "Uw Verblijf", roomsTitle: "Karakteristieke Kamers", 
+                roomsDesc: "Onze kamers bevinden zich op de eerste etage en beschikken over een eigen entree. Uiteraard staat de achtertuin tot uw beschikking om van de aangename rust te genieten.",
+                night: "nacht",
+                safariDesc: "1-2 personen • Tweepersoonsbed (160x200)", steppeDesc: "1-2 personen • 2 Eenpersoonsbedden (80x200)", familyDesc: "1-4 personen • 1 Tweepersoons + 2 Eenpersoonsbedden",
+                roomAmenities: "Inclusief eigen badkamer, föhn, welkomstdrankje, Nespresso, ontbijt en toeristenbelasting.",
+                bookRoom: "Kies deze kamer",
+                historyTitle: "Een beetje geschiedenis",
+                historyP1: "Chez Juredieu is gebouwd in 1870 en was een boerderij. De naam betekent: \"Ik zweer bij God\".",
+                historyP2: "Voor de naam van het huis gaan we terug naar 16e eeuw. Charles d’Artagnan... Zijn grootmoeder Madame d’Artagnan werd door velen Juredieu genoemd. Waarschijnlijk is zij rond 1550 hier in de buurt geweest.",
+                foodTitle: "Bourgondisch Genieten",
+                foodDesc: "Wij proberen het u naar de zin te maken: lekker eten en drinken, genieten van de rust en de sterrenhemel. Onze Table d'hôte biedt een heerlijk 4-gangen diner voor € 29,50 p.p.",
+                footerText: "Genieten van de rust en stilte in het kloppend hart van Frankrijk.",
+                contactTitle: "Contact", hoursTitle: "Aankomst & Vertrek", checkinInfo: "Inchecken: 16.00 - 20.00 uur", checkoutInfo: "Uitchecken: Voor 10.00 uur", breakfastInfo: "Ontbijt: 08.00 - 09.30 uur",
+                rights: "Alle rechten voorbehouden.",
+                modalTitle: "Reserveer uw verblijf",
+                labelCheckin: "Aankomst (Vanaf 16:00)", labelCheckout: "Vertrek (Voor 10:00)", labelRoom: "Kies uw kamer", labelGuests: "Aantal gasten",
+                optFamily: "Chambre Familiale (€125-€165 / nacht)",
+                guestWarning: "Let op: Safari en Steppe zijn maximaal voor 2 personen.",
+                calcNights: "Aantal nachten:", calcPrice: "Prijs per nacht:", calcTotal: "Totaal (incl. ontbijt):", calcTax: "Incl. toeristenbelasting",
+                btnConfirm: "Bevestig Aanvraag",
+                successTitle: "Aanvraag Ontvangen!", successDesc: "Bedankt voor uw reserveringsaanvraag. Wij nemen zo snel mogelijk contact met u op via e-mail met de factuur en definitieve bevestiging."
+            },
+            en: {
+                navHome: "Home", navAbout: "About Us", navRooms: "The Rooms", navHistory: "History", navBook: "Book Now",
+                heroTitle1: "Enjoy the peace", heroTitle2: "and quiet", heroSub: "Welcome to",
+                heroText: "Your holiday starts the moment you drive away from home, so you might as well enjoy it!",
+                heroBtn: "Check Availability",
+                aboutSub: "Discover Chez Juredieu", aboutTitle: "In the green heart of France",
+                aboutP1: "A few kilometers from the La Loire river, winding through twelve departments, lies B&B Chez Juredieu. The surroundings radiate immense tranquility. Wonderful for a weekend or a longer stay.",
+                aboutP2: "Our B&B is also ideal for guests traveling further South. After an 8-hour drive, rest for a night before continuing your journey.",
+                aboutP3: "We use organic products from surrounding farms as much as possible: butter, eggs, cheese, honey, homemade jam, and meat. Enjoy a delicious breakfast, lunch or 4-course dinner in our cozy dining room or on the panoramic terrace.",
+                aboutBadge: "Located in a farmhouse from 1870",
+                feature1: "Local Organic Food", feature2: "Table d'hôtes Dinner", feature3: "Panoramic Views", feature4: "Walking & Cycling",
+                roomsSub: "Your Stay", roomsTitle: "Characteristic Rooms", 
+                roomsDesc: "Our rooms are located on the first floor and have a private entrance. The backyard is at your disposal to enjoy the pleasant tranquility.",
+                night: "night",
+                safariDesc: "1-2 persons • Double bed (160x200)", steppeDesc: "1-2 persons • 2 Single beds (80x200)", familyDesc: "1-4 persons • 1 Double + 2 Single beds",
+                roomAmenities: "Includes private bathroom, hair dryer, welcome drink, Nespresso, breakfast and tourist tax.",
+                bookRoom: "Select this room",
+                historyTitle: "A little history",
+                historyP1: "Chez Juredieu was built in 1870 and used to be a farm. The name means: \"I swear by God\".",
+                historyP2: "For the name of the house we go back to the 16th century. Charles d'Artagnan... His grandmother Madame d'Artagnan was called Juredieu by many. She was probably in this area around 1550.",
+                foodTitle: "Burgundian Enjoyment",
+                foodDesc: "We try to make you feel at home: good food and drinks, enjoying the peace and the starry sky. Our Table d'hôte offers a delicious 4-course dinner for € 29.50 p.p.",
+                footerText: "Enjoying peace and quiet in the beating heart of France.",
+                contactTitle: "Contact", hoursTitle: "Arrival & Departure", checkinInfo: "Check-in: 4:00 PM - 8:00 PM", checkoutInfo: "Check-out: Before 10:00 AM", breakfastInfo: "Breakfast: 8:00 AM - 9:30 AM",
+                rights: "All rights reserved.",
+                modalTitle: "Book your stay",
+                labelCheckin: "Check-in (From 4 PM)", labelCheckout: "Check-out (Before 10 AM)", labelRoom: "Choose your room", labelGuests: "Number of guests",
+                optFamily: "Chambre Familiale (€125-€165 / night)",
+                guestWarning: "Note: Safari and Steppe are strictly for up to 2 persons.",
+                calcNights: "Number of nights:", calcPrice: "Price per night:", calcTotal: "Total (incl. breakfast):", calcTax: "Incl. tourist tax",
+                btnConfirm: "Confirm Request",
+                successTitle: "Request Received!", successDesc: "Thank you for your booking request. We will contact you as soon as possible via email with the invoice and final confirmation."
+            }
+        };
+
+        let currentLang = 'nl';
+
+        function toggleLang(lang) {
+            currentLang = lang;
+            
+            // Update Active Lang Buttons
+            document.getElementById('btn-lang-nl').className = lang === 'nl' ? 'font-bold text-brand-700' : 'text-stone-400 hover:text-brand-700';
+            document.getElementById('btn-lang-en').className = lang === 'en' ? 'font-bold text-brand-700' : 'text-stone-400 hover:text-brand-700';
+            
+            // Translate all elements with data-i18n attribute
+            const elements = document.querySelectorAll('[data-i18n]');
+            elements.forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (translations[lang][key]) {
+                    if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') {
+                        el.placeholder = translations[lang][key];
+                    } else {
+                        el.innerHTML = translations[lang][key];
+                    }
+                }
+            });
+            
+            // Re-run calculate price to update currency format/labels if necessary
+            calculatePrice();
+        }
+
+        // --- BOOKING MODULE ---
+        const modal = document.getElementById('bookingModal');
+        const form = document.getElementById('bookingForm');
+        const success = document.getElementById('successMessage');
+        
+        // Set minimum dates
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('checkin').min = today;
+        document.getElementById('checkout').min = today;
+
+        function openBookingModal(preselectRoom = null) {
+            if (preselectRoom) {
+                document.getElementById('roomSelect').value = preselectRoom;
+                // Default guests to 2 unless family room
+                if(preselectRoom === 'family') {
+                    document.getElementById('guestSelect').value = '4';
+                } else {
+                    document.getElementById('guestSelect').value = '2';
+                }
+            }
+            form.style.display = 'block';
+            success.style.display = 'none';
+            modal.classList.add('open');
+            document.body.style.overflow = 'hidden'; // prevent background scrolling
+            calculatePrice();
+        }
+
+        function closeBookingModal() {
+            modal.classList.remove('open');
+            document.body.style.overflow = 'auto';
+        }
+
+        function calculatePrice() {
+            const checkin = new Date(document.getElementById('checkin').value);
+            const checkout = new Date(document.getElementById('checkout').value);
+            const room = document.getElementById('roomSelect').value;
+            const guests = parseInt(document.getElementById('guestSelect').value);
+            const btn = document.getElementById('submitBtn');
+            const warning = document.getElementById('guestWarning');
+            
+            let pricePerNight = 0;
+            let isValid = true;
+
+            // Room logic based on scraped data
+            if (room === 'safari' || room === 'steppe') {
+                pricePerNight = 85;
+                if (guests > 2) {
+                    warning.classList.remove('hidden');
+                    isValid = false;
+                } else {
+                    warning.classList.add('hidden');
+                }
+            } else if (room === 'family') {
+                warning.classList.add('hidden');
+                // 1-2 pers €125, 3-4 pers €165
+                pricePerNight = (guests <= 2) ? 125 : 165;
+            }
+
+            document.getElementById('pricePerNight').innerText = `€${pricePerNight}`;
+
+            // Date logic
+            let nights = 0;
+            if (checkin && checkout && checkout > checkin) {
+                const diffTime = Math.abs(checkout - checkin);
+                nights = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+            } else if (checkout <= checkin) {
+                isValid = false;
+            }
+
+            document.getElementById('nightsCount').innerText = nights;
+
+            const total = nights * pricePerNight;
+            document.getElementById('totalPrice').innerText = `€${total}`;
+
+            // Enable/disable button based on basic validation
+            const hasDates = document.getElementById('checkin').value !== '' && document.getElementById('checkout').value !== '';
+            if (isValid && hasDates && nights > 0) {
+                btn.removeAttribute('disabled');
+            } else {
+                btn.setAttribute('disabled', 'true');
+            }
+        }
+
+        function submitBooking() {
+            const name = document.getElementById('bookName').value;
+            const email = document.getElementById('bookEmail').value;
+            
+            if(!name || !email) {
+                alert(currentLang === 'nl' ? "Vul alstublieft uw naam en e-mailadres in." : "Please fill in your name and email.");
+                return;
+            }
+
+            // In a real app, send data to server here.
+            // For now, show success UI.
+            form.style.display = 'none';
+            success.style.display = 'block';
+        }
+
+        // Close modal when clicking outside
+        modal.addEventListener('click', function(e) {
+            if (e.target === modal) {
+                closeBookingModal();
+            }
+        });
+    </script>
+</body>
+</html>
